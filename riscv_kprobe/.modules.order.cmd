@@ -1,0 +1,1 @@
+cmd_/home/bao/Desktop/workspace/RISCV_KO/riscv_kprobe/modules.order := {   echo /home/bao/Desktop/workspace/RISCV_KO/riscv_kprobe/kernel_hook.ko; :; } > /home/bao/Desktop/workspace/RISCV_KO/riscv_kprobe/modules.order

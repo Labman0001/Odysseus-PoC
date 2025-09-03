@@ -1,0 +1,1 @@
+cmd_/home/bao/Desktop/workspace/RISCV_KO/riscv_close/modules.order := {   echo /home/bao/Desktop/workspace/RISCV_KO/riscv_close/close_hart.ko; :; } > /home/bao/Desktop/workspace/RISCV_KO/riscv_close/modules.order

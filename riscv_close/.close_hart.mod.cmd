@@ -1,0 +1,1 @@
+cmd_/home/bao/Desktop/workspace/RISCV_KO/riscv_close/close_hart.mod := printf '%s\n'   close_hart.o | awk '!x[$$0]++ { print("/home/bao/Desktop/workspace/RISCV_KO/riscv_close/"$$0) }' > /home/bao/Desktop/workspace/RISCV_KO/riscv_close/close_hart.mod
