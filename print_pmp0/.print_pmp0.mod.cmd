@@ -1,0 +1,1 @@
+cmd_/home/bao/Desktop/workspace/RISCV_KO/print_pmp0/print_pmp0.mod := printf '%s\n'   print_pmp0.o | awk '!x[$$0]++ { print("/home/bao/Desktop/workspace/RISCV_KO/print_pmp0/"$$0) }' > /home/bao/Desktop/workspace/RISCV_KO/print_pmp0/print_pmp0.mod

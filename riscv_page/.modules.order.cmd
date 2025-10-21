@@ -1,0 +1,1 @@
+cmd_/home/bao/Desktop/workspace/RISCV_KO/riscv_page/modules.order := {   echo /home/bao/Desktop/workspace/RISCV_KO/riscv_page/riscv_page.ko; :; } > /home/bao/Desktop/workspace/RISCV_KO/riscv_page/modules.order
