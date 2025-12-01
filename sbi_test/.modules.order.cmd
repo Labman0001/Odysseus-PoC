@@ -1,0 +1,1 @@
+cmd_/home/bao/Desktop/workspace/RISCV_KO/sbi_test/modules.order := {   echo /home/bao/Desktop/workspace/RISCV_KO/sbi_test/sbi_test.ko; :; } > /home/bao/Desktop/workspace/RISCV_KO/sbi_test/modules.order

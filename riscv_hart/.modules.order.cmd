@@ -1,0 +1,1 @@
+cmd_/home/bao/Desktop/workspace/RISCV_KO/riscv_hart/modules.order := {   echo /home/bao/Desktop/workspace/RISCV_KO/riscv_hart/riscv_thread.ko; :; } > /home/bao/Desktop/workspace/RISCV_KO/riscv_hart/modules.order

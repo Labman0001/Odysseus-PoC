@@ -1,0 +1,1 @@
+cmd_/home/bao/Desktop/workspace/RISCV_KO/print_page/phys_page_print.mod := printf '%s\n'   phys_page_print.o | awk '!x[$$0]++ { print("/home/bao/Desktop/workspace/RISCV_KO/print_page/"$$0) }' > /home/bao/Desktop/workspace/RISCV_KO/print_page/phys_page_print.mod

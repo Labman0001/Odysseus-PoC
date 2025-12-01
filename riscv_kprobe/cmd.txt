@@ -1,0 +1,2 @@
+scp -P 9821 ./kernel_hook.ko root@localhost:/
+
