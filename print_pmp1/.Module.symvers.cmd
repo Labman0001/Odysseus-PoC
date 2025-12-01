@@ -1,1 +1,0 @@
-cmd_/home/bao/Desktop/workspace/RISCV_KO/print_pmp1/Module.symvers :=  sed 's/ko$$/o/'  /home/bao/Desktop/workspace/RISCV_KO/print_pmp1/modules.order | scripts/mod/modpost      -o /home/bao/Desktop/workspace/RISCV_KO/print_pmp1/Module.symvers -e -i Module.symvers -T - 

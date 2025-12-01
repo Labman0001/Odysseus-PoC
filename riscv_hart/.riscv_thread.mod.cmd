@@ -1,1 +1,0 @@
-cmd_/home/bao/Desktop/workspace/RISCV_KO/riscv_hart/riscv_thread.mod := printf '%s\n'   riscv_thread.o | awk '!x[$$0]++ { print("/home/bao/Desktop/workspace/RISCV_KO/riscv_hart/"$$0) }' > /home/bao/Desktop/workspace/RISCV_KO/riscv_hart/riscv_thread.mod

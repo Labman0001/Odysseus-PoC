@@ -1,1 +1,0 @@
-cmd_/home/bao/Desktop/workspace/RISCV_KO/sbi_test/sbi_test.mod := printf '%s\n'   sbi_test.o | awk '!x[$$0]++ { print("/home/bao/Desktop/workspace/RISCV_KO/sbi_test/"$$0) }' > /home/bao/Desktop/workspace/RISCV_KO/sbi_test/sbi_test.mod

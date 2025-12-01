@@ -1,1 +1,0 @@
-cmd_/home/bao/Desktop/workspace/RISCV_KO/sbi_test/Module.symvers :=  sed 's/ko$$/o/'  /home/bao/Desktop/workspace/RISCV_KO/sbi_test/modules.order | scripts/mod/modpost      -o /home/bao/Desktop/workspace/RISCV_KO/sbi_test/Module.symvers -e -i Module.symvers -T - 

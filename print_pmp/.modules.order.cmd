@@ -1,1 +1,0 @@
-cmd_/home/bao/Desktop/workspace/RISCV_KO/print_pmp/modules.order := {   echo /home/bao/Desktop/workspace/RISCV_KO/print_pmp/print_pmp.ko; :; } > /home/bao/Desktop/workspace/RISCV_KO/print_pmp/modules.order

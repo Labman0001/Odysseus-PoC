@@ -1,1 +1,0 @@
-cmd_/home/bao/Desktop/workspace/RISCV_KO/print_page/modules.order := {   echo /home/bao/Desktop/workspace/RISCV_KO/print_page/phys_page_print.ko; :; } > /home/bao/Desktop/workspace/RISCV_KO/print_page/modules.order

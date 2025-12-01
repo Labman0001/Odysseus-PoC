@@ -1,1 +1,0 @@
-cmd_/home/bao/Desktop/workspace/riscv_kprobe/kernel_hook.mod := printf '%s\n'   kernel_hook.o | awk '!x[$$0]++ { print("/home/bao/Desktop/workspace/riscv_kprobe/"$$0) }' > /home/bao/Desktop/workspace/riscv_kprobe/kernel_hook.mod

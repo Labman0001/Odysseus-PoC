@@ -1,1 +1,0 @@
-cmd_/home/bao/Desktop/workspace/RISCV_KO/riscv_page/riscv_page.mod := printf '%s\n'   riscv_page.o | awk '!x[$$0]++ { print("/home/bao/Desktop/workspace/RISCV_KO/riscv_page/"$$0) }' > /home/bao/Desktop/workspace/RISCV_KO/riscv_page/riscv_page.mod

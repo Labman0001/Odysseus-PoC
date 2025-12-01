@@ -1,1 +1,0 @@
-cmd_/home/bao/Desktop/workspace/RISCV_KO/sbi_test/sbi_test.ko := riscv64-unknown-linux-gnu-ld -r  -melf64lriscv -z noexecstack --no-warn-rwx-segments  --build-id=sha1  -T scripts/module.lds -o /home/bao/Desktop/workspace/RISCV_KO/sbi_test/sbi_test.ko /home/bao/Desktop/workspace/RISCV_KO/sbi_test/sbi_test.o /home/bao/Desktop/workspace/RISCV_KO/sbi_test/sbi_test.mod.o;  true

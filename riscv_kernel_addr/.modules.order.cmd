@@ -1,1 +1,0 @@
-cmd_/home/bao/Desktop/workspace/RISCV_KO/riscv_kernel_addr/modules.order := {   echo /home/bao/Desktop/workspace/RISCV_KO/riscv_kernel_addr/kernel_addr.ko; :; } > /home/bao/Desktop/workspace/RISCV_KO/riscv_kernel_addr/modules.order
