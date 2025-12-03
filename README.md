@@ -2,4 +2,13 @@
 
 This repository provides a complete Proof of Concept (POC) for tampering with data inside a Keystone Enclave. The POC exploits CPU hotplug vulnerabilities to modify the content of a target array in an enclave application during runtime, focusing on a specific version of Keystone Enclave for reproducibility.
 
+## Project Structure
+| File/Directory               | Description                                                                 |
+|-------------------------------|-----------------------------------------------------------------------------|
+| `POC_kernel_module`           | Pre-compiled PoC kernel module (ready for direct loading via `insmod`)      |
+| `POC_source`                  | PoC source code and corresponding `Makefile` for kernel module compilation  |
+| `keystone_88c49ee`            | Keystone Enclave repository (pinned to commit with hash `88c49ee`)          |
+| `POC_User_Guide.md`           | Detailed usage documentation for the PoC (including operation steps)        |
 
+## Usage Note
+All step-by-step tutorials for compiling, executing, and reproducing the PoC are provided in the `POC_User_Guide.md` file.
