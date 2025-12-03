@@ -1,1 +1,5 @@
-This repository is the Proof-of-Concept (PoC) code repository for the Odysseus Vulnerability, and all contents will be fully uploaded by December 15, 2025.
+# Keystone Enclave Data Tampering POC
+
+This repository provides a complete Proof of Concept (POC) for tampering with data inside a Keystone Enclave. The POC exploits CPU hotplug vulnerabilities to modify the content of a target array in an enclave application during runtime, focusing on a specific version of Keystone Enclave for reproducibility.
+
+
