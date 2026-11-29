@@ -1,13 +1,8 @@
 # Odysseus-PoC
 
 Proof of Concept for the **Odysseus vulnerability** in RISC-V Trusted Execution
-Environments (TEEs), released as the companion repository of our ICCD 2026 paper.
-
-> **Odysseus Vulnerability on RISC-V Trusted Execution Environment: Attack and Defence**
-> Qi Zhu, Siyu Tang, Hao Lan, Ziang Zhou, Jie Deng, Donghui Hou, Wei Yan, Xiaochun Ye
-> *2026 IEEE International Conference on Computer Design (ICCD)*
-
-<!-- TODO: add the arXiv/DOI link once available. -->
+Environments (TEEs). This repository accompanies the paper *"Odysseus Vulnerability
+on RISC-V Trusted Execution Environment: Attack and Defence"* (ICCD 2026).
 
 ## Overview
 
@@ -99,19 +94,6 @@ modules run with kernel privileges and demonstrate a vulnerability on systems yo
 own or are explicitly authorized to test. Do not use them against any system
 without permission.
 
-## Citation
-
-```bibtex
-@inproceedings{zhu2026odysseus,
-  title     = {Odysseus Vulnerability on {RISC-V} Trusted Execution Environment: Attack and Defence},
-  author    = {Qi Zhu and Siyu Tang and Hao Lan and Ziang Zhou and Jie Deng and Donghui Hou and Wei Yan and Xiaochun Ye},
-  booktitle = {2026 IEEE International Conference on Computer Design (ICCD)},
-  year      = {2026},
-  note      = {To appear}
-}
-```
-
 ## License
 
-Released under the [MIT License](LICENSE). Copyright © 2026 Qi Zhu, Siyu Tang,
-Hao Lan, Ziang Zhou, Jie Deng, Donghui Hou, Wei Yan, Xiaochun Ye.
+Released under the [MIT License](LICENSE). Copyright © 2026 The Odysseus-PoC Authors.
