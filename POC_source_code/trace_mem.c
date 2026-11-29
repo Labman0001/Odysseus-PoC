@@ -1,3 +1,10 @@
+/*
+ * trace_mem.c - trace the Keystone enclave-create ioctl and report field changes.
+ *
+ * Third stage of the Odysseus PoC: a kprobe on sys_ioctl snapshots the enclave
+ * creation request before and after the call and logs which fields the kernel
+ * modified (e.g. the EPM/UTM physical addresses it assigned).
+ */
 #include <linux/kernel.h>
 #include <linux/module.h>
 #include <linux/kprobes.h>
@@ -7,9 +14,17 @@
 #include <linux/slab.h>
 #include <linux/string.h>
 
+/* Keystone KEYSTONE_IOC_CREATE_ENCLAVE = _IOR(0xa4, 0x00, struct
+ * keystone_ioctl_create_enclave). On riscv64 this struct is 80 bytes, so the
+ * encoded command is 0x80000000 | (0xa4 << 8) | (80 << 16) = 0x8050A400.
+ * See keystone's sdk/include/shared/keystone_user.h at commit 88c49ee.
+ */
 #define TARGET_IOCTL_CMD 0x8050A400
 
-// 定义 enclave 结构体（与用户空间一致）
+/* Enclave creation request. Local copy of `struct keystone_ioctl_create_enclave`
+ * from keystone's sdk/include/shared/keystone_user.h (commit 88c49ee); kept as
+ * a local copy so this module builds without depending on the keystone headers.
+ */
 struct keystone_ioctl_create_enclave {
     uintptr_t eid;
     uintptr_t min_pages;
@@ -23,34 +38,34 @@ struct keystone_ioctl_create_enclave {
     uintptr_t utm_paddr;
 };
 
-// 保存“调用前”的结构体状态
+/* Snapshot of the request taken before the ioctl runs. */
 struct encl_pre_state {
     struct keystone_ioctl_create_enclave data;
-    int valid; // 标记是否成功读取
+    int valid; /* Non-zero if the snapshot was captured. */
 };
 
-// 全局变量：传递用户地址和前状态
+/* Shared state handed from the pre handler to the post handler. */
 static unsigned long target_user_addr;
 static struct encl_pre_state target_pre_state;
 static DEFINE_SPINLOCK(ioctl_lock);
 
-// 工作队列：处理“调用后”的读取和对比
+/* Work item that reads and compares the post-ioctl state. */
 struct ioctl_work_data {
     struct work_struct work;
     unsigned long user_addr;
-    struct encl_pre_state pre_state; // 复制“调用前”的状态
+    struct encl_pre_state pre_state; /* Pre-ioctl snapshot to compare against. */
 };
 
 static struct workqueue_struct *ioctl_kprobe_wq;
 
-// 对比前后结构体，打印修改的字段
+/* Compare the pre/post snapshots and log changed fields. */
 static void compare_encl_states(const struct keystone_ioctl_create_enclave *pre,
                                const struct keystone_ioctl_create_enclave *post) {
     printk(KERN_INFO "=== Enclave Struct Modifications ===\n");
-    
+
     #define CHECK_FIELD(field) \
-            printk(KERN_INFO "  %-16s: 0x%lx → 0x%lx\n", #field, pre->field, post->field); 
-                
+            printk(KERN_INFO "  %-16s: 0x%lx → 0x%lx\n", #field, pre->field, post->field);
+
     CHECK_FIELD(eid);
     CHECK_FIELD(min_pages);
     CHECK_FIELD(utm_size);
@@ -58,28 +73,28 @@ static void compare_encl_states(const struct keystone_ioctl_create_enclave *pre,
     CHECK_FIELD(user_paddr);
     CHECK_FIELD(free_paddr);
     CHECK_FIELD(free_requested);
-    CHECK_FIELD(epm_paddr); // 内核分配的 EPM 物理地址
-    CHECK_FIELD(epm_size);  // 内核分配的 EPM 大小
-    CHECK_FIELD(utm_paddr); // 内核分配的 UTM 物理地址
-    
+    CHECK_FIELD(epm_paddr); /* Kernel-assigned EPM physical address. */
+    CHECK_FIELD(epm_size);  /* Kernel-assigned EPM size. */
+    CHECK_FIELD(utm_paddr); /* Kernel-assigned UTM physical address. */
+
     #undef CHECK_FIELD
     printk(KERN_INFO "=====================================\n");
 }
 
-// 工作队列处理函数：读取“调用后”状态并对比
+/* Workqueue callback: read the post-ioctl state and compare. */
 static void ioctl_process_modifications(struct work_struct *work) {
     struct ioctl_work_data *data = container_of(work, struct ioctl_work_data, work);
     struct keystone_ioctl_create_enclave post_data;
     int ret;
 
-    // 读取“调用后”的用户结构体（进程上下文，安全）
+    /* Read the post-ioctl struct (safe in process context). */
     ret = copy_from_user(&post_data, (void __user *)data->user_addr, sizeof(post_data));
     if (ret != 0) {
         printk(KERN_WARNING "WORKQUEUE: Failed to read post-ioctl encl data (ret=%d)\n", ret);
         goto out;
     }
 
-    // 对比前后状态（仅当“调用前”状态有效时）
+    /* Compare only if the pre-ioctl snapshot is valid. */
     if (data->pre_state.valid) {
         compare_encl_states(&data->pre_state.data, &post_data);
     } else {
@@ -87,26 +102,28 @@ static void ioctl_process_modifications(struct work_struct *work) {
     }
 
 out:
-    // 释放内存
     kfree(data);
 }
 
-// pre_handler：调用前读取结构体初始状态
+/* Pre handler: snapshot the request before the ioctl runs. */
 static int handler_pre(struct kprobe *p, struct pt_regs *regs) {
+    /* sys_ioctl(fd, request, arg) via the RISC-V ABI: a0 = fd, a1 = request
+     * (the ioctl command), a2 = arg (userspace pointer to the enclave struct).
+     */
     unsigned long ioctl_cmd = regs->a1;
     unsigned long user_addr = regs->a2;
     struct encl_pre_state pre_state = {.valid = 0};
     unsigned long flags;
     int ret;
 
-    // 仅处理目标 ioctl
+    /* Only track the enclave-create ioctl. */
     if (ioctl_cmd != TARGET_IOCTL_CMD)
         return 0;
 
     printk(KERN_INFO "KPROBE: Detected target ioctl (cmd=0x%lx), user_addr=0x%lx\n",
            ioctl_cmd, user_addr);
 
-    // 原子上下文安全读取“调用前”的结构体
+    /* Snapshot the struct; in atomic context we must not fault. */
     ret = __copy_from_user_inatomic(&pre_state.data, (void __user *)user_addr, sizeof(pre_state.data));
     if (ret == 0) {
         pre_state.valid = 1;
@@ -115,73 +132,73 @@ static int handler_pre(struct kprobe *p, struct pt_regs *regs) {
         printk(KERN_WARNING "KPROBE: Failed to read pre-ioctl encl data (ret=%d)\n", ret);
     }
 
-    // 自旋锁保护：更新全局变量（传递给 post_handler）
+    /* Hand the snapshot and user address to the post handler. */
     spin_lock_irqsave(&ioctl_lock, flags);
     {
         target_user_addr = user_addr;
-        target_pre_state = pre_state; // 复制前状态
+        target_pre_state = pre_state; /* Pre-ioctl snapshot. */
     }
     spin_unlock_irqrestore(&ioctl_lock, flags);
 
     return 0;
 }
 
-// post_handler：提交工作队列，处理“调用后”状态
+/* Post handler: queue the post-ioctl comparison. */
 static void handler_post(struct kprobe *p, struct pt_regs *regs, unsigned long flags) {
     struct ioctl_work_data *work_data;
     unsigned long user_addr;
     struct encl_pre_state pre_state;
 
-    // 自旋锁保护：读取全局变量（避免并发冲突）
+    /* Take the snapshot handed over by the pre handler. */
     spin_lock_irqsave(&ioctl_lock, flags);
     {
         user_addr = target_user_addr;
         pre_state = target_pre_state;
-        // 重置全局变量，避免影响下一次调用
+        /* Reset the shared state for the next ioctl. */
         target_user_addr = 0;
         memset(&target_pre_state, 0, sizeof(target_pre_state));
     }
     spin_unlock_irqrestore(&ioctl_lock, flags);
 
-    // 仅当用户地址有效时，提交工作队列
+    /* Nothing to do if no valid address was captured. */
     if (user_addr == 0)
         return;
 
-    // 分配工作数据内存（原子上下文用 GFP_ATOMIC）
+    /* Allocate the work item (GFP_ATOMIC: we are in atomic context). */
     work_data = kmalloc(sizeof(*work_data), GFP_ATOMIC);
     if (!work_data) {
         printk(KERN_ERR "KPROBE: Failed to allocate work data\n");
         return;
     }
 
-    // 初始化工作项，传递数据
+    /* Initialize and enqueue the work item. */
     INIT_WORK(&work_data->work, ioctl_process_modifications);
     work_data->user_addr = user_addr;
-    work_data->pre_state = pre_state; // 传递“调用前”状态
+    work_data->pre_state = pre_state; /* Pre-ioctl snapshot. */
 
-    // 提交工作到队列（原子上下文安全）
+    /* queue_work() is safe in atomic context. */
     queue_work(ioctl_kprobe_wq, &work_data->work);
 }
 
-// 定义 kprobe
+/* Probe the sys_ioctl entry point. */
 static struct kprobe kp = {
     .symbol_name = "sys_ioctl",
     .pre_handler = handler_pre,
     .post_handler = handler_post,
 };
 
-// 模块初始化
+/* Module init. */
 static int __init mymodule_init(void) {
     int ret;
 
-    // 创建工作队列
+    /* Create the workqueue. */
     ioctl_kprobe_wq = create_workqueue("keystone_encl_wq");
     if (!ioctl_kprobe_wq) {
         printk(KERN_ERR "Failed to create workqueue\n");
         return -ENOMEM;
     }
 
-    // 注册 kprobe
+    /* Register the kprobe. */
     ret = register_kprobe(&kp);
     if (ret < 0) {
         printk(KERN_INFO "register_kprobe failed (err=%d)\n", ret);
@@ -193,10 +210,10 @@ static int __init mymodule_init(void) {
     return 0;
 }
 
-// 模块退出
+/* Module exit. */
 static void __exit mymodule_exit(void) {
     unregister_kprobe(&kp);
-    destroy_workqueue(ioctl_kprobe_wq); // 等待所有工作完成
+    destroy_workqueue(ioctl_kprobe_wq); /* Flushes pending work before returning. */
     printk(KERN_INFO "Enclave modification tracker module unloaded\n");
 }
 

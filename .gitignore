@@ -1,0 +1,22 @@
+# --- Kernel module build artifacts ---
+# Intermediate files produced by `make` (see POC_source_code/Makefile `clean`).
+*.o
+*.mod
+*.mod.c
+*.symvers
+*.ko.unsigned
+modules.order
+Module.symvers
+.tmp_versions/
+.*.cmd
+
+# Built .ko output directory (see POC_source_code/Makefile).
+ko_output/
+
+# --- Editor / OS noise ---
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
